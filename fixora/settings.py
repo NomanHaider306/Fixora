@@ -5,6 +5,7 @@ Django settings for fixora project.
 from pathlib import Path
 import os
 import sys
+import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -20,9 +21,18 @@ DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 ALLOWED_HOSTS = [
     '*',
     '.vercel.app',
+    '.now.sh',
     '127.0.0.1',
     'localhost',
 ]
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://*.vercel.app',
+    'http://127.0.0.1:8000',
+    'http://localhost:8000',
+]
+
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # Application definition
 INSTALLED_APPS = [
@@ -33,18 +43,23 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
-    # Fixora Custom Applications
+    # Fixora Custom Applications (Sprints 1-4)
     'accounts.apps.AccountsConfig',
     'services.apps.ServicesConfig',
     'providers.apps.ProvidersConfig',
     'discovery.apps.DiscoveryConfig',
     'availability.apps.AvailabilityConfig',
     'estimates.apps.EstimatesConfig',
+
+    # Fixora Custom Applications (Sprints 5-8)
+    'bookings.apps.BookingsConfig',
+    'reviews.apps.ReviewsConfig',
+    'communications.apps.CommunicationsConfig',
+    'moderation.apps.ModerationConfig',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    # WhiteNoise must come directly after SecurityMiddleware
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -68,6 +83,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'discovery.context_processors.global_categories',
+                'communications.context_processors.communications_context',
             ],
         },
     },
@@ -75,13 +91,24 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'fixora.wsgi.application'
 
-# Database - STRICT REQUIREMENT: SQLite exclusively
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+# Database: Hosted PostgreSQL (Neon) via DATABASE_URL / POSTGRES_URL, with SQLite fallback for local dev/tests
+DATABASE_URL = os.environ.get('DATABASE_URL') or os.environ.get('POSTGRES_URL')
+if DATABASE_URL and 'test' not in sys.argv:
+    DATABASES = {
+        'default': dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=600,
+            conn_health_checks=True,
+            ssl_require=True,
+        )
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 # Custom User Model
 AUTH_USER_MODEL = 'accounts.User'
@@ -112,7 +139,7 @@ if 'test' in sys.argv:
 
 # Internationalization
 LANGUAGE_CODE = 'en-us'
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Karachi'
 USE_I18N = True
 USE_TZ = True
 
@@ -121,8 +148,16 @@ STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-# WhiteNoise: serve compressed static files efficiently
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+# WhiteNoise: serve compressed static files reliably on Vercel without manifest 500 errors
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
+    },
+}
+WHITENOISE_MANIFEST_STRICT = False
 
 # Media files (User uploads, portfolio, documents)
 MEDIA_URL = '/media/'

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Platform Announcements - Fixora{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="fw-bold mb-1">Global Announcements (US34)</h2>
+  <p class="text-muted small mb-4">Official updates, holiday hours, and safety notices from Fixora Administration.</p>
+
+  {% if announcements %}
+    <div class="row g-3">
+      {% for a in announcements %}
+        <div class="col-12">
+          <div class="card card-fx border-0 p-4 border-start border-4 {% if a.level == 'warning' %}border-warning{% elif a.level == 'success' %}border-success{% else %}border-primary{% endif %}">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge bg-light text-dark border">{{ a.get_audience_display }}</span>
+              <small class="text-muted">{{ a.created_at|date:"M d, Y g:i A" }}</small>
+            </div>
+            <h5 class="fw-bold mb-2">{{ a.title }}</h5>
+            <p class="mb-0 text-secondary">{{ a.content }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card card-fx border-0 p-5 text-center text-muted">
+      No active announcements at this time.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

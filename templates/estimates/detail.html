@@ -124,9 +124,17 @@
           </div>
 
           {% if estimate.response.valid_until %}
-            <small class="text-muted">
+            <small class="text-muted d-block mb-3">
               <i class="bi bi-calendar-event me-1"></i> This estimate quote is valid until <strong>{{ estimate.response.valid_until|date:"F d, Y" }}</strong>.
             </small>
+          {% endif %}
+
+          {% if is_customer %}
+            <div class="pt-3 border-top border-success-subtle">
+              <a href="{% url 'bookings:from_estimate' estimate.pk %}" class="btn btn-fixora">
+                <i class="bi bi-calendar-check me-1"></i> Book This Service at PKR {{ estimate.response.estimated_price|floatformat:0 }}
+              </a>
+            </div>
           {% endif %}
         </div>
       {% endif %}

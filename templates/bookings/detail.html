@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking #{{ booking.id }} - Fixora{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="mb-3">
+    {% if is_provider %}
+      <a href="{% url 'bookings:provider_list' %}" class="text-decoration-none text-muted small">&larr; Back to Bookings</a>
+    {% else %}
+      <a href="{% url 'bookings:customer_list' %}" class="text-decoration-none text-muted small">&larr; Back to My Bookings</a>
+    {% endif %}
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <!-- Main Booking Card -->
+      <div class="card card-fx border-0 p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 pb-3 mb-3 border-bottom">
+          <div>
+            <span class="badge bg-light text-secondary border mb-1">Booking #{{ booking.id }}</span>
+            <h3 class="fw-bold mb-1">{{ booking.title }}</h3>
+            <small class="text-muted">
+              {% if booking.service_category %}<span class="badge bg-success-subtle text-success me-2">{{ booking.service_category.name }}</span>{% endif %}
+              Created {{ booking.created_at|date:"M d, Y g:i A" }}
+            </small>
+          </div>
+          <span class="badge fs-6 px-3 py-2 {% if booking.status == 'completed' %}bg-success{% elif booking.status == 'accepted' or booking.status == 'in_progress' %}bg-primary{% elif booking.status == 'pending' or booking.status == 'rescheduled' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+            {{ booking.get_status_display }}
+          </span>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6">
+            <small class="text-muted d-block">Scheduled Date &amp; Time</small>
+            <strong><i class="bi bi-calendar-event text-success me-1"></i>{{ booking.scheduled_date|date:"D, M d, Y" }} at {{ booking.scheduled_time|time:"g:i A" }}</strong>
+          </div>
+          <div class="col-sm-6">
+            <small class="text-muted d-block">Agreed Service Fee</small>
+            <strong class="text-success fs-5">PKR {{ booking.agreed_price|floatformat:0 }}</strong>
+          </div>
+          <div class="col-12">
+            <small class="text-muted d-block">Service Location</small>
+            <strong><i class="bi bi-geo-alt text-danger me-1"></i>{{ booking.service_address }}, {{ booking.city }}</strong>
+          </div>
+          <div class="col-12">
+            <small class="text-muted d-block">Job Description</small>
+            <p class="mb-0 mt-1 p-3 bg-light rounded">{{ booking.description }}</p>
+          </div>
+          {% if booking.provider_notes %}
+            <div class="col-12">
+              <small class="text-muted d-block">Provider Notes</small>
+              <p class="mb-0 mt-1 p-3 bg-success-subtle rounded small">{{ booking.provider_notes }}</p>
+            </div>
+          {% endif %}
+          {% if booking.cancellation_reason %}
+            <div class="col-12">
+              <div class="alert alert-danger border-0 mb-0">
+                <strong>Cancellation Reason:</strong> {{ booking.cancellation_reason }}
+              </div>
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Provider Lifecycle Controls (US19, US22) -->
+        {% if is_provider %}
+          {% if booking.status == 'pending' or booking.status == 'rescheduled' %}
+            <div class="p-3 bg-light rounded border mb-3">
+              <h6 class="fw-bold mb-3">Respond to Booking Request</h6>
+              <form method="post" action="{% url 'bookings:accept' booking.pk %}" class="row g-2 align-items-end mb-2">
+                {% csrf_token %}
+                <div class="col-md-4">
+                  <label class="form-label small fw-semibold">Final Fee (PKR)</label>
+                  <input type="number" step="1" name="agreed_price" value="{{ booking.agreed_price|floatformat:0 }}" class="form-control form-control-sm">
+                </div>
+                <div class="col-md-5">
+                  <label class="form-label small fw-semibold">Note to Customer</label>
+                  <input type="text" name="provider_notes" placeholder="e.g. I will bring required tools" class="form-control form-control-sm">
+                </div>
+                <div class="col-md-3">
+                  <button type="submit" class="btn btn-fixora btn-sm w-100"><i class="bi bi-check-lg me-1"></i> Accept</button>
+                </div>
+              </form>
+              <form method="post" action="{% url 'bookings:reject' booking.pk %}" class="d-flex gap-2 mt-2">
+                {% csrf_token %}
+                <input type="text" name="provider_notes" placeholder="Optional reason for declining..." class="form-control form-control-sm">
+                <button type="submit" class="btn btn-outline-danger btn-sm text-nowrap"><i class="bi bi-x-lg me-1"></i> Decline</button>
+              </form>
+            </div>
+          {% elif booking.status == 'accepted' %}
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <form method="post" action="{% url 'bookings:start' booking.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary"><i class="bi bi-play-fill me-1"></i> Start Job (In Progress)</button>
+              </form>
+              <form method="post" action="{% url 'bookings:complete' booking.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-fixora"><i class="bi bi-check2-circle me-1"></i> Mark Job Completed</button>
+              </form>
+            </div>
+          {% elif booking.status == 'in_progress' %}
+            <form method="post" action="{% url 'bookings:complete' booking.pk %}" class="mb-3">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-fixora"><i class="bi bi-check2-circle me-1"></i> Mark Job Completed</button>
+            </form>
+          {% endif %}
+        {% endif %}
+
+        <!-- Customer Completion Confirmation -->
+        {% if is_customer and booking.status == 'in_progress' %}
+          <form method="post" action="{% url 'bookings:complete' booking.pk %}" class="mb-3">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-fixora"><i class="bi bi-check2-circle me-1"></i> Confirm Job Completed</button>
+          </form>
+        {% endif %}
+
+        <!-- Reschedule & Cancel Actions (US20, US21) -->
+        {% if booking.can_reschedule or booking.can_cancel %}
+          <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+            {% if booking.can_reschedule %}
+              <a href="{% url 'bookings:reschedule' booking.pk %}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-calendar2-week me-1"></i> Reschedule
+              </a>
+            {% endif %}
+            {% if booking.can_cancel %}
+              <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="collapse" data-bs-target="#cancelCollapse">
+                <i class="bi bi-x-circle me-1"></i> Cancel Booking
+              </button>
+            {% endif %}
+          </div>
+          {% if booking.can_cancel %}
+            <div class="collapse mt-3" id="cancelCollapse">
+              <form method="post" action="{% url 'bookings:cancel' booking.pk %}" class="p-3 bg-danger-subtle rounded">
+                {% csrf_token %}
+                <label class="form-label small fw-bold text-danger">Reason for Cancellation</label>
+                <div class="input-group input-group-sm">
+                  {{ cancel_form.cancellation_reason }}
+                  <button type="submit" class="btn btn-danger">Confirm Cancel</button>
+                </div>
+              </form>
+            </div>
+          {% endif %}
+        {% endif %}
+      </div>
+
+      <!-- Payment Section (US29, US30) -->
+      {% if booking.status == 'accepted' or booking.status == 'in_progress' or booking.status == 'completed' %}
+        <div class="card card-fx border-0 p-4 mb-4">
+          <h5 class="fw-bold mb-3"><i class="bi bi-credit-card text-success me-2"></i>Payment &amp; Receipt</h5>
+          {% if payment and payment.status == 'paid' %}
+            <div class="alert alert-success border-0 d-flex flex-wrap justify-content-between align-items-center gap-2 mb-0">
+              <div>
+                <strong>Paid via {{ payment.get_method_display }}</strong><br>
+                <small>Receipt ID: <code>{{ payment.transaction_id }}</code> &bull; PKR {{ payment.amount|floatformat:0 }}</small>
+              </div>
+              <a href="{% url 'bookings:receipt' booking.pk %}" class="btn btn-sm btn-success">
+                <i class="bi bi-receipt me-1"></i> View / Print Receipt
+              </a>
+            </div>
+          {% elif is_customer %}
+            <p class="small text-muted mb-3">Select your preferred payment method to settle <strong>PKR {{ booking.agreed_price|floatformat:0 }}</strong>:</p>
+            <form method="post" action="{% url 'bookings:pay' booking.pk %}">
+              {% csrf_token %}
+              <div class="row g-2 mb-3">
+                {% for radio in payment_form.method %}
+                  <div class="col-sm-6">
+                    <label class="border rounded p-2 d-flex align-items-center gap-2 w-100" style="cursor:pointer;">
+                      {{ radio.tag }}
+                      <span class="small fw-semibold">{{ radio.choice_label }}</span>
+                    </label>
+                  </div>
+                {% endfor %}
+              </div>
+              <button type="submit" class="btn btn-fixora">
+                <i class="bi bi-shield-check me-1"></i> Confirm Payment (PKR {{ booking.agreed_price|floatformat:0 }})
+              </button>
+            </form>
+          {% else %}
+            <div class="alert alert-warning border-0 mb-0 small">
+              Payment of <strong>PKR {{ booking.agreed_price|floatformat:0 }}</strong> is pending customer confirmation.
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <!-- Review Section (US25) -->
+      {% if booking.status == 'completed' %}
+        <div class="card card-fx border-0 p-4">
+          <h5 class="fw-bold mb-3"><i class="bi bi-star-fill text-warning me-2"></i>Service Review</h5>
+          {% if review %}
+            <div class="p-3 bg-light rounded">
+              <div class="d-flex justify-content-between mb-1">
+                <strong>{{ review.rating }} / 5 ★</strong>
+                <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+              </div>
+              <p class="mb-0 small">{{ review.comment }}</p>
+            </div>
+          {% elif is_customer %}
+            <p class="small text-muted mb-3">How was your experience with {{ booking.provider.display_name }}?</p>
+            <a href="{% url 'reviews:create' booking.pk %}" class="btn btn-warning fw-semibold">
+              <i class="bi bi-star me-1"></i> Rate &amp; Review Provider
+            </a>
+          {% else %}
+            <p class="text-muted small mb-0">Customer has not left a review yet.</p>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Right Sidebar: Parties & Quick Actions -->
+    <div class="col-lg-4">
+      <div class="card card-fx border-0 p-4 mb-3">
+        <h6 class="fw-bold mb-3">Participants</h6>
+        <div class="mb-3 pb-3 border-bottom">
+          <small class="text-muted d-block">Customer</small>
+          <strong>{{ booking.customer.get_full_name|default:booking.customer.email }}</strong>
+          {% if booking.customer.phone_number %}<small class="d-block text-muted">{{ booking.customer.phone_number }}</small>{% endif %}
+        </div>
+        <div class="mb-3">
+          <small class="text-muted d-block">Service Provider</small>
+          <a href="{% url 'providers:public_profile' booking.provider.pk %}" class="fw-bold text-decoration-none text-success">
+            {{ booking.provider.display_name }}
+          </a>
+          {% if booking.provider.is_verified %}
+            <span class="badge bg-primary-subtle text-primary ms-1"><i class="bi bi-patch-check-fill"></i> Verified</span>
+          {% endif %}
+        </div>
+
+        <div class="d-grid gap-2">
+          <a href="{% url 'communications:chat_start' booking.provider.pk %}?booking={{ booking.pk }}" class="btn btn-fixora-outline btn-sm">
+            <i class="bi bi-chat-dots me-1"></i> Open In-App Chat
+          </a>
+          {% if is_customer %}
+            <a href="{% url 'moderation:file_booking_complaint' booking.pk %}" class="btn btn-outline-danger btn-sm">
+              <i class="bi bi-exclamation-triangle me-1"></i> File Complaint / Dispute
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

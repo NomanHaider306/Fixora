@@ -19,6 +19,10 @@
   ],
   "routes": [
     {
+      "src": "/favicon.ico",
+      "dest": "/staticfiles/images/favicon.svg"
+    },
+    {
       "src": "/static/(.*)",
       "dest": "/staticfiles/$1"
     },

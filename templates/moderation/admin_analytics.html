@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Platform Analytics - Fixora Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Platform Statistics &amp; Analytics (US43)</h2>
+      <p class="text-muted small mb-0">Live marketplace metrics across users, bookings, PKR revenue, and ratings.</p>
+    </div>
+    <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-outline-secondary btn-sm">&larr; Admin Overview</a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3 col-sm-6">
+      <div class="stat-card">
+        <small class="text-muted fw-semibold d-block">Total Users</small>
+        <h3 class="fw-bold mb-0">{{ total_users }}</h3>
+        <small class="text-muted">{{ total_customers }} customers &bull; {{ total_providers }} pros</small>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <div class="stat-card">
+        <small class="text-muted fw-semibold d-block">Total Bookings</small>
+        <h3 class="fw-bold text-primary mb-0">{{ total_bookings }}</h3>
+        <small class="text-muted">{{ completed_bookings }} completed &bull; {{ active_bookings }} active</small>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <div class="stat-card">
+        <small class="text-muted fw-semibold d-block">Marketplace GMV</small>
+        <h3 class="fw-bold text-success mb-0">PKR {{ total_gmv|floatformat:0 }}</h3>
+        <small class="text-muted">Platform fees: PKR {{ total_platform_fees|floatformat:0 }}</small>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <div class="stat-card">
+        <small class="text-muted fw-semibold d-block">Platform Avg Rating</small>
+        <h3 class="fw-bold text-warning mb-0">{{ avg_rating }} ★</h3>
+        <small class="text-muted">{{ total_reviews }} verified reviews</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card card-fx border-0 p-4">
+        <h5 class="fw-bold mb-3">Top Service Categories</h5>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small">
+              <tr>
+                <th>Category</th>
+                <th>Providers</th>
+                <th>Total Bookings</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in top_categories %}
+                <tr>
+                  <td><i class="bi {{ c.icon_class }} text-success me-2"></i><strong>{{ c.name }}</strong></td>
+                  <td>{{ c.pro_count }}</td>
+                  <td><span class="badge bg-success-subtle text-success">{{ c.booking_count }}</span></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card card-fx border-0 p-4">
+        <h5 class="fw-bold mb-3">Trust &amp; Safety Snapshot</h5>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span>Verified Providers</span>
+            <strong>{{ verified_providers }} / {{ total_providers }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span>Pending ID Verifications</span>
+            <a href="{% url 'moderation:admin_verifications' %}" class="badge bg-warning text-dark text-decoration-none">{{ pending_verifications }}</a>
+          </li>
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span>Open Reports &amp; Disputes</span>
+            <a href="{% url 'moderation:admin_reports' %}" class="badge bg-danger text-decoration-none">{{ open_reports }}</a>
+          </li>
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span>Banned Accounts</span>
+            <strong>{{ banned_users }}</strong>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

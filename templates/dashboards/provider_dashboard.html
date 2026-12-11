@@ -31,6 +31,18 @@
           <a class="sidebar-nav-item active" href="{% url 'accounts:provider_dashboard' %}">
             <i class="bi bi-speedometer2"></i> Overview
           </a>
+          <a class="sidebar-nav-item" href="{% url 'bookings:provider_list' %}">
+            <i class="bi bi-calendar2-check"></i> Manage Bookings
+            {% if pending_bookings_count %}
+              <span class="badge bg-success ms-auto">{{ pending_bookings_count }}</span>
+            {% endif %}
+          </a>
+          <a class="sidebar-nav-item" href="{% url 'bookings:provider_earnings' %}">
+            <i class="bi bi-wallet2"></i> Earnings Summary
+          </a>
+          <a class="sidebar-nav-item" href="{% url 'communications:chat_inbox' %}">
+            <i class="bi bi-chat-dots"></i> Messages
+          </a>
           <a class="sidebar-nav-item" href="{% url 'providers:profile_edit' %}">
             <i class="bi bi-person-badge"></i> Edit Profile & Skills
           </a>

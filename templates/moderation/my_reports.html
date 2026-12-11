@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}My Complaints & Reports - Fixora{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="fw-bold mb-1">My Complaints &amp; Reports</h2>
+  <p class="text-muted small mb-4">Track the resolution status of complaints and disputes you have submitted.</p>
+
+  {% if reports %}
+    <div class="row g-3">
+      {% for r in reports %}
+        <div class="col-12">
+          <div class="card card-fx border-0 p-4">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <span class="badge bg-light text-dark border me-2">#{{ r.id }} &bull; {{ r.get_report_type_display }}</span>
+                <strong class="fs-5">{{ r.subject }}</strong>
+              </div>
+              <span class="badge {% if r.status == 'resolved' %}bg-success{% elif r.status == 'dismissed' %}bg-secondary{% else %}bg-warning text-dark{% endif %}">
+                {{ r.get_status_display }}
+              </span>
+            </div>
+            <p class="small text-secondary mb-2">{{ r.description }}</p>
+            {% if r.admin_resolution %}
+              <div class="p-3 bg-success-subtle rounded small mt-2">
+                <strong>Admin Resolution:</strong> {{ r.admin_resolution }}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card card-fx border-0 p-5 text-center text-muted">
+      You have not filed any complaints or reports.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

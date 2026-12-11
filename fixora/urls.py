@@ -13,6 +13,10 @@ urlpatterns = [
     path('providers/', include('providers.urls', namespace='providers')),
     path('availability/', include('availability.urls', namespace='availability')),
     path('estimates/', include('estimates.urls', namespace='estimates')),
+    path('bookings/', include('bookings.urls', namespace='bookings')),
+    path('reviews/', include('reviews.urls', namespace='reviews')),
+    path('communications/', include('communications.urls', namespace='communications')),
+    path('moderation/', include('moderation.urls', namespace='moderation')),
     path('', include('discovery.urls', namespace='discovery')),
 ]
 

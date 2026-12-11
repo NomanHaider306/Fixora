@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Receipt {{ payment.transaction_id }} - Fixora{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="card card-fx border-0 p-4 p-md-5">
+        <div class="d-flex justify-content-between align-items-start border-bottom pb-4 mb-4">
+          <div>
+            <span class="badge bg-success mb-2">OFFICIAL PAYMENT RECEIPT</span>
+            <h3 class="fw-bold mb-0">Fixora Marketplace</h3>
+            <small class="text-muted">Receipt #{{ payment.transaction_id }}</small>
+          </div>
+          <button onclick="window.print()" class="btn btn-sm btn-outline-dark d-print-none">
+            <i class="bi bi-printer me-1"></i> Print Receipt
+          </button>
+        </div>
+
+        <div class="row g-3 mb-4 small">
+          <div class="col-6">
+            <span class="text-muted d-block">Billed To</span>
+            <strong>{{ booking.customer.get_full_name|default:booking.customer.email }}</strong><br>
+            <span>{{ booking.service_address }}, {{ booking.city }}</span>
+          </div>
+          <div class="col-6 text-end">
+            <span class="text-muted d-block">Service Provider</span>
+            <strong>{{ booking.provider.display_name }}</strong><br>
+            <span>Paid on {{ payment.paid_at|date:"M d, Y g:i A"|default:"Pending" }}</span>
+          </div>
+        </div>
+
+        <table class="table table-bordered mb-4">
+          <thead class="table-light small">
+            <tr>
+              <th>Service Description</th>
+              <th class="text-end">Amount (PKR)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <strong>{{ booking.title }}</strong><br>
+                <small class="text-muted">Booking #{{ booking.id }} &bull; {{ booking.scheduled_date }}</small>
+              </td>
+              <td class="text-end fw-semibold">PKR {{ payment.amount|floatformat:2 }}</td>
+            </tr>
+            <tr>
+              <td class="text-muted small">Payment Method</td>
+              <td class="text-end small fw-semibold">{{ payment.get_method_display }}</td>
+            </tr>
+            <tr>
+              <td class="text-muted small">Status</td>
+              <td class="text-end"><span class="badge bg-success">{{ payment.get_status_display }}</span></td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="table-light">
+              <th>Total Paid</th>
+              <th class="text-end text-success fs-5">PKR {{ payment.amount|floatformat:2 }}</th>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div class="text-center d-print-none">
+          <a href="{% url 'bookings:detail' booking.pk %}" class="btn btn-fixora-outline btn-sm">
+            &larr; Back to Booking Details
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

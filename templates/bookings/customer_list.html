@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}My Bookings - Fixora{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">My Bookings &amp; Job History</h2>
+      <p class="text-muted small mb-0">Track active service bookings, reschedule, complete payment, or leave reviews.</p>
+    </div>
+    <a href="{% url 'discovery:search' %}" class="btn btn-fixora">
+      <i class="bi bi-plus-lg me-1"></i> Book a New Service
+    </a>
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="mb-4 d-flex flex-wrap gap-2">
+    <a href="{% url 'bookings:customer_list' %}" class="btn btn-sm {% if not status_filter %}btn-dark{% else %}btn-outline-secondary{% endif %}">All</a>
+    {% for val, label in status_choices %}
+      <a href="?status={{ val }}" class="btn btn-sm {% if status_filter == val %}btn-dark{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </div>
+
+  {% if bookings %}
+    <div class="row g-3">
+      {% for b in bookings %}
+        <div class="col-md-6">
+          <div class="card card-fx border-0 p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <span class="badge bg-light text-secondary border">Booking #{{ b.id }}</span>
+              <span class="badge {% if b.status == 'completed' %}bg-success{% elif b.status == 'accepted' or b.status == 'in_progress' %}bg-primary{% elif b.status == 'pending' or b.status == 'rescheduled' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                {{ b.get_status_display }}
+              </span>
+            </div>
+            <h5 class="fw-bold mb-1">{{ b.title }}</h5>
+            <p class="text-muted small mb-2">
+              <i class="bi bi-person-badge me-1 text-success"></i> {{ b.provider.display_name }}
+              &bull; <i class="bi bi-geo-alt me-1"></i> {{ b.city }}
+            </p>
+            <p class="small text-secondary mb-3">{{ b.description|truncatechars:100 }}</p>
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-auto">
+              <div class="small">
+                <i class="bi bi-calendar-event me-1"></i> {{ b.scheduled_date }} at {{ b.scheduled_time|time:"g:i A" }}<br>
+                <strong class="text-success">PKR {{ b.agreed_price|floatformat:0 }}</strong>
+              </div>
+              <a href="{% url 'bookings:detail' b.pk %}" class="btn btn-sm btn-fixora-outline">
+                Manage &rarr;
+              </a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card card-fx border-0 p-5 text-center">
+      <i class="bi bi-calendar-x fs-1 text-muted mb-3"></i>
+      <h5 class="fw-bold">No Bookings Found</h5>
+      <p class="text-muted small mb-3">You don't have any bookings matching this filter yet.</p>
+      <a href="{% url 'discovery:search' %}" class="btn btn-fixora mx-auto">Find a Service Pro</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

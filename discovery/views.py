@@ -19,7 +19,8 @@ def home_view(request):
     )[:8]
 
     featured_providers = ProviderProfile.objects.filter(
-        is_online=True
+        is_online=True,
+        user__is_banned=False,
     ).select_related('user').prefetch_related('categories')[:6]
 
     # Favourite ids for current logged-in customer
@@ -53,7 +54,10 @@ def category_providers_view(request, slug):
     Supports filtering and sorting.
     """
     category = get_object_or_404(ServiceCategory, slug=slug, is_active=True)
-    providers = ProviderProfile.objects.filter(categories=category).select_related('user').prefetch_related('categories')
+    providers = ProviderProfile.objects.filter(
+        categories=category,
+        user__is_banned=False,
+    ).select_related('user').prefetch_related('categories')
 
     return _filter_and_render_providers(request, providers, active_category=category)
 
@@ -62,7 +66,9 @@ def search_providers_view(request):
     """
     US12 & US13 - Location-Based Provider Search, Filtering, and Sorting.
     """
-    providers = ProviderProfile.objects.all().select_related('user').prefetch_related('categories')
+    providers = ProviderProfile.objects.filter(
+        user__is_banned=False
+    ).select_related('user').prefetch_related('categories')
     return _filter_and_render_providers(request, providers)
 
 

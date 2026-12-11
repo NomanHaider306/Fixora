@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Users - Fixora Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">User Account Management (US36 &amp; US42)</h2>
+      <p class="text-muted small mb-0">Search users, inspect roles, and ban/unban scam or abusive accounts.</p>
+    </div>
+    <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-outline-secondary btn-sm">&larr; Admin Overview</a>
+  </div>
+
+  <form method="get" class="row g-2 mb-4">
+    <div class="col-md-5">
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by name or email...">
+    </div>
+    <div class="col-md-3">
+      <select name="role" class="form-select">
+        <option value="">All Roles</option>
+        <option value="customer" {% if role_filter == 'customer' %}selected{% endif %}>Customers</option>
+        <option value="provider" {% if role_filter == 'provider' %}selected{% endif %}>Service Providers</option>
+        <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Administrators</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-fixora w-100">Filter</button>
+    </div>
+  </form>
+
+  <div class="card card-fx border-0 p-3">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light small">
+          <tr>
+            <th>User</th>
+            <th>Role</th>
+            <th>Joined</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td>
+                <strong>{{ u.get_full_name|default:u.username }}</strong><br>
+                <small class="text-muted">{{ u.email }}</small>
+              </td>
+              <td><span class="badge bg-light text-dark border">{{ u.get_role_display }}</span></td>
+              <td class="small text-muted">{{ u.date_joined|date:"M d, Y" }}</td>
+              <td>
+                {% if u.is_banned %}
+                  <span class="badge bg-danger">Banned</span>
+                {% elif u.is_active %}
+                  <span class="badge bg-success-subtle text-success">Active</span>
+                {% else %}
+                  <span class="badge bg-secondary">Inactive</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if u != request.user %}
+                  <form method="post" action="{% url 'moderation:admin_toggle_ban' u.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm {% if u.is_banned %}btn-outline-success{% else %}btn-outline-danger{% endif %}">
+                      {% if u.is_banned %}Unban{% else %}Ban User{% endif %}
+                    </button>
+                  </form>
+                {% else %}
+                  <span class="small text-muted">Current Admin</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

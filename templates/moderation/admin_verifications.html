@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin ID Verifications - Fixora{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Provider Identity Verifications (US35)</h2>
+      <p class="text-muted small mb-0">Review submitted CNIC, licenses, and trade certificates to approve Verified badges.</p>
+    </div>
+    <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-outline-secondary btn-sm">&larr; Admin Overview</a>
+  </div>
+
+  <div class="mb-4 d-flex gap-2">
+    <a href="?status=submitted" class="btn btn-sm {% if status_filter == 'submitted' %}btn-dark{% else %}btn-outline-secondary{% endif %}">Pending Review</a>
+    <a href="?status=verified" class="btn btn-sm {% if status_filter == 'verified' %}btn-dark{% else %}btn-outline-secondary{% endif %}">Verified</a>
+    <a href="?status=rejected" class="btn btn-sm {% if status_filter == 'rejected' %}btn-dark{% else %}btn-outline-secondary{% endif %}">Rejected</a>
+    <a href="?status=all" class="btn btn-sm {% if status_filter == 'all' %}btn-dark{% else %}btn-outline-secondary{% endif %}">All</a>
+  </div>
+
+  <div class="card card-fx border-0 p-3">
+    {% if documents %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small">
+            <tr>
+              <th>Provider</th>
+              <th>Document Type</th>
+              <th>Notes</th>
+              <th>Status</th>
+              <th>Submitted</th>
+              <th>Decision</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in documents %}
+              <tr>
+                <td>
+                  <strong>{{ d.provider.display_name }}</strong><br>
+                  <small class="text-muted">{{ d.provider.user.email }}</small>
+                </td>
+                <td><span class="badge bg-light text-dark border">{{ d.get_document_type_display }}</span></td>
+                <td class="small">{{ d.notes|default:"—" }}</td>
+                <td>
+                  <span class="badge {% if d.status == 'verified' %}bg-success{% elif d.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                    {{ d.get_status_display }}
+                  </span>
+                </td>
+                <td class="small text-muted">{{ d.submitted_at|date:"M d, Y" }}</td>
+                <td>
+                  <div class="d-flex gap-2">
+                    {% if d.status != 'verified' %}
+                      <form method="post" action="{% url 'moderation:admin_verify_decision' d.pk 'approve' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check-lg"></i> Approve</button>
+                      </form>
+                    {% endif %}
+                    {% if d.status != 'rejected' %}
+                      <form method="post" action="{% url 'moderation:admin_verify_decision' d.pk 'reject' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i> Reject</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="p-4 text-center text-muted">No verification documents in this queue.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

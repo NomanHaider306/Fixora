@@ -23,15 +23,36 @@
           <a class="sidebar-nav-item active" href="{% url 'accounts:admin_dashboard' %}">
             <i class="bi bi-speedometer2"></i> Platform Overview
           </a>
+          <a class="sidebar-nav-item" href="{% url 'moderation:admin_analytics' %}">
+            <i class="bi bi-graph-up-arrow"></i> Platform Analytics
+          </a>
+          <a class="sidebar-nav-item" href="{% url 'moderation:admin_verifications' %}">
+            <i class="bi bi-patch-check"></i> ID Verifications
+            {% if pending_verifications %}
+              <span class="badge bg-warning text-dark ms-auto">{{ pending_verifications }}</span>
+            {% endif %}
+          </a>
+          <a class="sidebar-nav-item" href="{% url 'moderation:admin_reports' %}">
+            <i class="bi bi-shield-exclamation"></i> Reports &amp; Disputes
+            {% if open_reports %}
+              <span class="badge bg-danger ms-auto">{{ open_reports }}</span>
+            {% endif %}
+          </a>
+          <a class="sidebar-nav-item" href="{% url 'moderation:admin_users' %}">
+            <i class="bi bi-people"></i> User Accounts
+          </a>
+          <a class="sidebar-nav-item" href="{% url 'moderation:admin_announcements' %}">
+            <i class="bi bi-megaphone"></i> Announcements
+          </a>
+          <a class="sidebar-nav-item" href="{% url 'moderation:admin_audit_logs' %}">
+            <i class="bi bi-journal-text"></i> Audit Logs
+          </a>
           <a class="sidebar-nav-item" href="{% url 'services:category_list_admin' %}">
             <i class="bi bi-folder"></i> Service Categories
             <span class="badge bg-light text-secondary border ms-auto">{{ total_categories }}</span>
           </a>
           <a class="sidebar-nav-item" href="{% url 'services:category_create_admin' %}">
             <i class="bi bi-plus-circle"></i> Add New Category
-          </a>
-          <a class="sidebar-nav-item" href="{% url 'discovery:search' %}">
-            <i class="bi bi-people"></i> Browse All Pros
           </a>
           <a class="sidebar-nav-item" href="/django-admin/" target="_blank">
             <i class="bi bi-sliders"></i> Django Admin Site <i class="bi bi-box-arrow-up-right ms-auto text-muted small"></i>
@@ -46,9 +67,9 @@
       <div class="card card-fx border-0 bg-light p-3">
         <h6 class="fw-bold mb-1"><i class="bi bi-info-circle text-primary me-1"></i> System Information</h6>
         <p class="small text-muted mb-0">
-          Database: <strong>SQLite (db.sqlite3)</strong><br>
+          Database: <strong>PostgreSQL (Neon) / SQLite</strong><br>
           Backend: <strong>Django 6.1.2</strong><br>
-          Architecture: <strong>MVT</strong>
+          Deploy: <strong>Vercel Ready</strong>
         </p>
       </div>
     </div>

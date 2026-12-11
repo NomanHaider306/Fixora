@@ -23,15 +23,27 @@
           <a class="sidebar-nav-item active" href="{% url 'accounts:customer_dashboard' %}">
             <i class="bi bi-speedometer2"></i> Dashboard Overview
           </a>
+          <a class="sidebar-nav-item" href="{% url 'bookings:customer_list' %}">
+            <i class="bi bi-calendar-check"></i> My Bookings
+            {% if active_bookings_count %}
+              <span class="badge bg-success ms-auto">{{ active_bookings_count }}</span>
+            {% endif %}
+          </a>
           <a class="sidebar-nav-item" href="{% url 'estimates:customer_list' %}">
             <i class="bi bi-file-earmark-text"></i> My Estimates
             {% if pending_estimates_count %}
               <span class="badge bg-warning text-dark ms-auto">{{ pending_estimates_count }}</span>
             {% endif %}
           </a>
+          <a class="sidebar-nav-item" href="{% url 'communications:chat_inbox' %}">
+            <i class="bi bi-chat-dots"></i> Messages
+          </a>
           <a class="sidebar-nav-item" href="{% url 'discovery:favourites_list' %}">
             <i class="bi bi-heart"></i> Saved Favourites
             <span class="badge bg-light text-secondary border ms-auto">{{ favourites_count }}</span>
+          </a>
+          <a class="sidebar-nav-item" href="{% url 'moderation:my_reports' %}">
+            <i class="bi bi-flag"></i> Complaints &amp; Disputes
           </a>
           <a class="sidebar-nav-item" href="{% url 'discovery:explore' %}">
             <i class="bi bi-grid"></i> Browse Services

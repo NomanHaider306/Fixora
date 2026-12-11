@@ -156,11 +156,20 @@ def provider_public_profile(request, pk):
     # Portfolio images
     portfolio_photos = provider.portfolio_images.all()
 
+    # Reviews (US25-US28)
+    from reviews.forms import ProviderReplyForm, ReviewFlagForm
+    reviews_qs = provider.reviews.filter(is_removed=False).select_related('customer', 'booking')
+    is_own_profile = (request.user.is_authenticated and hasattr(request.user, 'provider_profile') and request.user.provider_profile == provider)
+
     context = {
         'provider': provider,
         'is_favourite': is_favourite,
         'days_data': days_data,
         'portfolio_photos': portfolio_photos,
         'today': date.today(),
+        'reviews': reviews_qs,
+        'is_own_profile': is_own_profile,
+        'reply_form': ProviderReplyForm(),
+        'flag_form': ReviewFlagForm(),
     }
     return render(request, 'providers/public_profile.html', context)

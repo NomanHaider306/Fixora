@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Book {{ provider.display_name }} - Fixora{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card card-fx border-0 p-4 p-md-5">
+        <div class="d-flex align-items-center gap-3 pb-3 mb-4 border-bottom">
+          {% if provider.profile_picture %}
+            <img src="{{ provider.profile_picture.url }}" alt="{{ provider.display_name }}" class="rounded-circle object-fit-cover" style="width: 60px; height: 60px;">
+          {% else %}
+            <div class="bg-success-subtle text-success rounded-circle d-flex align-items-center justify-content-center fw-bold fs-4" style="width: 60px; height: 60px;">
+              {{ provider.display_name|slice:":1"|upper }}
+            </div>
+          {% endif %}
+          <div>
+            <span class="badge bg-success-subtle text-success mb-1">Service Booking (US18)</span>
+            <h3 class="fw-bold mb-0">Book {{ provider.display_name }}</h3>
+            <small class="text-muted">
+              <i class="bi bi-geo-alt me-1"></i>{{ provider.city|default:"Pakistan" }}
+              &bull; Starting at <strong>PKR {{ quoted_price|default:provider.starting_price|floatformat:0 }}</strong>
+            </small>
+          </div>
+        </div>
+
+        {% if estimate %}
+          <div class="alert alert-info border-0 mb-4">
+            <i class="bi bi-receipt me-2"></i>
+            Booking from Estimate <strong>#{{ estimate.id }}</strong> — Quoted Price: <strong>PKR {{ quoted_price|floatformat:0 }}</strong>
+          </div>
+        {% endif %}
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Service Category</label>
+              {{ form.service_category }}
+              {% if form.service_category.errors %}<div class="text-danger small mt-1">{{ form.service_category.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">City</label>
+              {{ form.city }}
+              {% if form.city.errors %}<div class="text-danger small mt-1">{{ form.city.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Job Title / Summary</label>
+              {{ form.title }}
+              {% if form.title.errors %}<div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Service Address</label>
+              {{ form.service_address }}
+              {% if form.service_address.errors %}<div class="text-danger small mt-1">{{ form.service_address.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Preferred Date</label>
+              {{ form.scheduled_date }}
+              {% if form.scheduled_date.errors %}<div class="text-danger small mt-1">{{ form.scheduled_date.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Preferred Time</label>
+              {{ form.scheduled_time }}
+              {% if form.scheduled_time.errors %}<div class="text-danger small mt-1">{{ form.scheduled_time.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Detailed Job Description</label>
+              {{ form.description }}
+              {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+            <a href="{% url 'providers:public_profile' provider.pk %}" class="btn btn-outline-secondary">
+              <i class="bi bi-arrow-left me-1"></i> Back to Profile
+            </a>
+            <button type="submit" class="btn btn-fixora px-4">
+              <i class="bi bi-calendar-check me-1"></i> Confirm Booking Request
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

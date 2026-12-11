@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Messages Inbox - Fixora{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="fw-bold mb-1">In-App Messages (US33)</h2>
+  <p class="text-muted small mb-4">Direct conversations with your customers or service providers.</p>
+
+  <div class="card card-fx border-0 overflow-hidden">
+    {% if conv_list %}
+      <div class="list-group list-group-flush">
+        {% for item in conv_list %}
+          <a href="{% url 'communications:chat_room' item.conversation.pk %}" class="list-group-item list-group-item-action p-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <h6 class="fw-bold mb-1">
+                  {% if user.is_provider %}
+                    {{ item.conversation.customer.get_full_name|default:item.conversation.customer.email }}
+                  {% else %}
+                    {{ item.conversation.provider.display_name }}
+                  {% endif %}
+                  {% if item.unread_count %}
+                    <span class="badge bg-success ms-2">{{ item.unread_count }} new</span>
+                  {% endif %}
+                </h6>
+                <small class="text-muted">
+                  {% if item.last_message %}
+                    {{ item.last_message.content|truncatechars:80 }}
+                  {% else %}
+                    No messages yet — click to start chatting.
+                  {% endif %}
+                </small>
+              </div>
+              <small class="text-muted">{{ item.conversation.updated_at|date:"M d, g:i A" }}</small>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="p-5 text-center text-muted">
+        <i class="bi bi-chat-square-text fs-1 mb-2 d-block"></i>
+        <p class="mb-2">No conversations yet.</p>
+        <a href="{% url 'discovery:search' %}" class="btn btn-fixora btn-sm">Find a Pro to Message</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

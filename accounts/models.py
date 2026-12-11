@@ -21,6 +21,8 @@ class User(AbstractUser):
         null=True,
         verbose_name="Phone Number"
     )
+    is_banned = models.BooleanField(default=False, verbose_name="Banned")
+    ban_reason = models.CharField(max_length=255, blank=True, default='', verbose_name="Ban Reason")
 
     # Use email or username for login
     USERNAME_FIELD = 'email'

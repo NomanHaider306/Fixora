@@ -73,7 +73,10 @@ def login_view(request):
                     user = None
 
             if user is not None:
-                if user.is_active:
+                if getattr(user, 'is_banned', False):
+                    reason = user.ban_reason or "Violation of Fixora platform policies."
+                    messages.error(request, f"Your account has been suspended: {reason}")
+                elif user.is_active:
                     login(request, user)
                     if remember_me:
                         # 2 weeks session expiry
@@ -138,12 +141,20 @@ def customer_dashboard(request):
     responded_estimates_count = request.user.estimate_requests.filter(status='responded').count()
     favourites_count = request.user.favourite_providers.count()
 
+    from bookings.models import Booking
+    recent_bookings = request.user.bookings.select_related('provider', 'service_category').order_by('-created_at')[:5]
+    total_bookings_count = request.user.bookings.count()
+    active_bookings_count = request.user.bookings.filter(status__in=['pending', 'accepted', 'rescheduled', 'in_progress']).count()
+
     context = {
         'recent_estimates': recent_estimates,
         'total_estimates_count': total_estimates_count,
         'pending_estimates_count': pending_estimates_count,
         'responded_estimates_count': responded_estimates_count,
         'favourites_count': favourites_count,
+        'recent_bookings': recent_bookings,
+        'total_bookings_count': total_bookings_count,
+        'active_bookings_count': active_bookings_count,
     }
     return render(request, 'dashboards/customer_dashboard.html', context)
 
@@ -172,6 +183,14 @@ def provider_dashboard(request):
     portfolio_count = provider_profile.portfolio_images.count()
     documents_count = provider_profile.documents.count()
 
+    from bookings.models import Booking, Payment
+    from django.db.models import Sum
+    from decimal import Decimal
+    incoming_bookings = provider_profile.provider_bookings.select_related('customer', 'service_category').order_by('-created_at')[:5]
+    pending_bookings_count = provider_profile.provider_bookings.filter(status='pending').count()
+    completed_bookings_count = provider_profile.provider_bookings.filter(status='completed').count()
+    total_earnings = Payment.objects.filter(provider=provider_profile, status='paid').aggregate(t=Sum('provider_earnings'))['t'] or Decimal('0.00')
+
     context = {
         'profile': provider_profile,
         'incoming_estimates': incoming_estimates,
@@ -179,6 +198,10 @@ def provider_dashboard(request):
         'responded_count': responded_count,
         'portfolio_count': portfolio_count,
         'documents_count': documents_count,
+        'incoming_bookings': incoming_bookings,
+        'pending_bookings_count': pending_bookings_count,
+        'completed_bookings_count': completed_bookings_count,
+        'total_earnings': total_earnings,
     }
     return render(request, 'dashboards/provider_dashboard.html', context)
 
@@ -196,12 +219,17 @@ def admin_dashboard(request):
     from services.models import ServiceCategory
     from providers.models import ProviderProfile, IdentityDocument
     from estimates.models import EstimateRequest
+    from bookings.models import Booking
+    from moderation.models import Report
 
     total_users = User.objects.count()
     total_customers = User.objects.filter(role=User.Role.CUSTOMER).count()
     total_providers = ProviderProfile.objects.count()
     total_categories = ServiceCategory.objects.count()
     total_estimates = EstimateRequest.objects.count()
+    total_bookings = Booking.objects.count()
+    pending_verifications = IdentityDocument.objects.filter(status='submitted').count()
+    open_reports = Report.objects.filter(status__in=['open', 'investigating']).count()
     recent_providers = ProviderProfile.objects.select_related('user').order_by('-created_at')[:6]
     categories = ServiceCategory.objects.all().order_by('name')
 
@@ -211,6 +239,9 @@ def admin_dashboard(request):
         'total_providers': total_providers,
         'total_categories': total_categories,
         'total_estimates': total_estimates,
+        'total_bookings': total_bookings,
+        'pending_verifications': pending_verifications,
+        'open_reports': open_reports,
         'recent_providers': recent_providers,
         'categories': categories,
     }

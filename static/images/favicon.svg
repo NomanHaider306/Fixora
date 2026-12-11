@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="fxGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00a870"/>
+      <stop offset="100%" stop-color="#006b48"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#fxGrad)"/>
+  <path d="M43.5 18.5a9.5 9.5 0 0 0-12.3 12.3L17.6 44.4a3.2 3.2 0 1 0 4.5 4.5l13.6-13.6a9.5 9.5 0 0 0 12.3-12.3l-5.2 5.2-4.5-4.5 5.2-5.2z" fill="#ffffff"/>
+</svg>
