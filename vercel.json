@@ -20,11 +20,11 @@
   "routes": [
     {
       "src": "/favicon.ico",
-      "dest": "/staticfiles/images/favicon.svg"
+      "dest": "/images/favicon.svg"
     },
     {
       "src": "/static/(.*)",
-      "dest": "/staticfiles/$1"
+      "dest": "/$1"
     },
     {
       "src": "/(.*)",
